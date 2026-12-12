@@ -6,7 +6,7 @@ sync:
 	uv sync --all-groups
 
 lint:
-	uv run ruff check src tests
+	uv run ruff check src tests training
 
 format:
 	uv run ruff check --select I --fix .
