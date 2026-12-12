@@ -20,23 +20,19 @@ class TestCleanText:
     @pytest.mark.parametrize(
         "text, expected",
         [
-            ("Hello\u200bWorld\u200c\u200d\ufeff\u2060", "HelloWorld"),
+            ("Hello\u200bWorld\u200c\ufeff\u2060", "HelloWorld"),
             ("Ｈｅｌｌｏ", "Hello"),
             ("Hello    world\t\ttest\nline", "Hello world test line"),
             ("   Hello world   ", "Hello world"),
             ("Привет, мир!", "Привет, мир!"),
+            ("Hello 8", "Hello 8"),
+            ("Привет! 👨‍👩‍👧", "Привет! 👨‍👩‍👧"),
+            ("Check http://example.com and https://test.org", "Check and"),
         ],
     )
     def test_cleans_text_correctly(self, text: str, expected: str) -> None:
-        """Проверка корректной очистки текста от спецсимволов и пробелов."""
+        """Проверка корректной очистки текста от спецсимволов, пробелов, ссылок."""
         assert clean_text(text) == expected
-
-    def test_removes_urls(self) -> None:
-        """Проверка удаления URL из текста."""
-        text = "Check http://example.com and https://test.org"
-        result = clean_text(text)
-        assert "http://" not in result
-        assert "https://" not in result
 
 
 class TestValidateText:
@@ -45,18 +41,32 @@ class TestValidateText:
     @pytest.mark.parametrize(
         "text, kwargs, expected",
         [
+            # basic behaviour
             ("", {}, None),
+            ("   ", {}, None),
             ("   \t\n", {}, None),
-            ("Hello", {}, None),
-            ("Hello world", {"min_words": 3}, None),
-            ("Hello world", {}, "Hello world"),
+            ("Hello", {}, "Hello"),
             ("  Hello    world  ", {}, "Hello world"),
-            ("Hello", {"min_words": 1}, "Hello"),
-            ("Hello world test", {"min_words": 3}, "Hello world test"),
-            ("Check http://example.com out", {}, "Check out"),
+            ("Check http://example.com out 999", {}, "Check out 999"),
+            ("Hello world", {"min_words": 3}, None),
+            ("Привет это ТЕСТ", {"min_words": 3}, "Привет это ТЕСТ"),
+            ("word" * 1000, {}, "word" * 1000),
+            # word signal
+            ("a", {}, None),
+            ("a b c", {}, None),
+            ("ab", {}, "ab"),
+            ("a bc", {"min_words": 2}, "a bc"),
+            ("!!!", {}, None),
+            ("123", {}, None),
+            ("!!! a 123", {}, None),
+            ("!!! ab 123", {}, "!!! ab 123"),
+            # emoji
+            ("😊", {}, None),
+            ("a 😊", {}, None),
+            ("Привет 😊", {}, "Привет 😊"),
         ],
     )
-    def test_validate_text_behavior(
+    def test_validates_text_behavior(
         self, text: str, kwargs: dict[str, int], expected: str | None
     ) -> None:
         """Проверка валидации текста с разными параметрами."""

@@ -1,0 +1,15 @@
+.env
+models/*.pkl
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.idea
+models/*.keras
+models/*.h5
+models/lstm_tokenizer.json
+models/model_metrics.json
+models/rubert/
+rubert_results/

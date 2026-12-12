@@ -1,0 +1,9 @@
+version: '3'
+services:
+  bot:
+    build:
+      context: .
+      args:
+        INSTALL_NEURAL_MODELS: "${INSTALL_NEURAL_MODELS:-false}"
+    environment:
+      BOT_TOKEN: "${BOT_TOKEN:?Set BOT_TOKEN in .env before starting}"

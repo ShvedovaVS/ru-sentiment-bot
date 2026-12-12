@@ -19,7 +19,4 @@ test:
 	uv run --group test -m pytest
 
 bot:
-	uv run python -m src.bot
-
-train:
-	uv run python -m src.train
+	uv run python -m src.main

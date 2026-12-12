@@ -1,4 +1,5 @@
 """Pydantic-схемы для API-запросов и ответов."""
+
 from pydantic import BaseModel
 
 
