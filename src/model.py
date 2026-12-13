@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Protocol, TypedDict, cast
+from typing import Protocol, TypedDict, cast
 
 import joblib
+import numpy as np
 
 from src.labels import LABELS
 from src.preprocessing import clean_text
@@ -17,7 +18,7 @@ class Classifier(Protocol):
 
     classes_: Iterable[int]
 
-    def predict_proba(self, texts: list[str]) -> Any:
+    def predict_proba(self, texts: list[str]) -> np.ndarray:
         """Возвращает вероятности классов для переданных текстов."""
 
 
@@ -50,7 +51,7 @@ InferenceResult = PredictionResult | EnsembleResult
 
 
 def load_model(path: str | Path) -> Classifier:
-    """Загружает sklearn-, Keras- или Hugging Face-модель по артефакту."""
+    """Загружает модели через путь."""
     model_path = Path(path)
     if not model_path.exists():
         raise FileNotFoundError(f"Файл модели не найден: {model_path}")
@@ -68,7 +69,8 @@ def predict(text: str, model: Classifier) -> PredictionResult:
 
     # Полное распределение вероятностей по всем классам
     proba_dict = {
-        label: float(probability) for label, probability in zip(class_labels, proba)
+        label: float(probability)
+        for label, probability in zip(class_labels, proba, strict=False)
     }
     sentiment = class_labels[idx]
 
