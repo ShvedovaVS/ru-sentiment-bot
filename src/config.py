@@ -4,17 +4,18 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Корень проекта — на 2 уровня выше src/config.py
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
 # Путь к .env файлу в корне проекта (относительно этого файла в src/)
-_ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+_ENV_PATH = _PROJECT_ROOT / ".env"
 
 
 class Settings(BaseSettings):
     """Настройки моделей и логирования, не требующие Telegram-токена."""
 
-    model_path: str = "models/logreg.pkl"
-    model_path_nb: str = "models/naivebayes.pkl"
-    model_path_lstm: str = "models/lstm.keras"
-    model_path_rubert: str = "models/rubert"
+    model_path: str = str(_PROJECT_ROOT / "models" / "logreg.pkl")
+    model_path_nb: str = str(_PROJECT_ROOT / "models" / "naivebayes.pkl")
     log_level: str = "INFO"
 
     model_config = SettingsConfigDict(
@@ -30,8 +31,6 @@ class Settings(BaseSettings):
         return {
             "LogisticRegression": self.model_path,
             "NaiveBayes": self.model_path_nb,
-            "LSTM": self.model_path_lstm,
-            "ruBERT": self.model_path_rubert,
         }
 
 
