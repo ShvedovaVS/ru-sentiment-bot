@@ -25,8 +25,6 @@ SENTIMENT_LABELS = {
 MODEL_NAMES = {
     "LogisticRegression": "📐 Логистическая регрессия",
     "NaiveBayes": "📊 Наивный Байес",
-    "LSTM": "🧠 LSTM",
-    "ruBERT": "🤗 ruBERT",
 }
 
 
