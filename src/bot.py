@@ -1,4 +1,5 @@
 """Telegram-бот для анализа тональности текста."""
+
 import html
 import logging
 
@@ -74,7 +75,9 @@ def _format_comparison(text: str, result: EnsembleResult) -> str:
         model_name = html.escape(MODEL_NAMES.get(r["model"], r["model"]), quote=False)
         s_label = SENTIMENT_LABELS.get(r["sentiment"], r["sentiment"])
         s_pct = round(r["confidence"] * 100)
-        lines.append(f"  • {model_name}: {html.escape(s_label, quote=False)} ({s_pct}%)")
+        lines.append(
+            f"  • {model_name}: {html.escape(s_label, quote=False)} ({s_pct}%)"
+        )
     lines.append("")
 
     # Итоговый результат
@@ -145,9 +148,7 @@ async def handle_message(
         if "models_results" in result:
             response = _format_comparison(text, result)
         else:
-            response = _format_single(
-                text, result["sentiment"], result["confidence"]
-            )
+            response = _format_single(text, result["sentiment"], result["confidence"])
         await message.answer(response, parse_mode="HTML")
     except InvalidTextError as error:
         if error.empty:
@@ -159,14 +160,10 @@ async def handle_message(
             )
         await message.answer(response)
     except ModelsUnavailableError:
-        await message.answer(
-            "⚠️ Модели не загружены. Обратитесь к администратору бота."
-        )
+        await message.answer("⚠️ Модели не загружены. Обратитесь к администратору бота.")
     except Exception:
         logger.exception("Ошибка при анализе сообщения")
-        await message.answer(
-            "❌ Произошла ошибка при анализе. Попробуйте позже."
-        )
+        await message.answer("❌ Произошла ошибка при анализе. Попробуйте позже.")
 
 
 def create_dispatcher(inference_service: InferenceService) -> Dispatcher:
