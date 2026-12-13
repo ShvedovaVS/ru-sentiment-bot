@@ -155,8 +155,8 @@ async def handle_message(
             response = "✏️ Пожалуйста, отправьте текст для анализа."
         else:
             response = (
-                "🤔 Текст слишком короткий."
-                " Попробуйте отправить более развёрнутый текст."
+                "🤔 Ваше сообщение не содержит текста или слишком короткое."
+                " Попробуйте ещё раз."
             )
         await message.answer(response)
     except ModelsUnavailableError:
@@ -173,7 +173,7 @@ def create_dispatcher(inference_service: InferenceService) -> Dispatcher:
     dispatcher.message.register(cmd_start, Command("start"))
     dispatcher.message.register(
         handle_message,
-        lambda message: message.text and not message.text.startswith("/"),
+        lambda message: bool(message.text),
     )
     return dispatcher
 
