@@ -188,7 +188,9 @@ async def run_bot() -> None:
     bot = Bot(token=bot_settings.bot_token)
     dispatcher = create_dispatcher(inference_service)
     logger.info("Запуск бота...")
-    logger.info("Бот успешно запущен и готов к работе. Ожидает команду /start от пользователей.")
+    logger.info(
+        "Бот успешно запущен и готов к работе. Ожидает команду /start от пользователей."
+    )
     try:
         await bot.delete_webhook(drop_pending_updates=True)
         await dispatcher.start_polling(bot)
