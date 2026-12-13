@@ -20,6 +20,7 @@ class InvalidTextError(ValueError):
     """Текст пустой или недостаточно информативен для анализа."""
 
     def __init__(self, *, empty: bool = False) -> None:
+        """Инициализирует ошибку невалидного текста."""
         self.empty = empty
         message = "Текст не может быть пустым" if empty else "Текст слишком короткий"
         super().__init__(message)
@@ -30,14 +31,16 @@ class ModelsUnavailableError(RuntimeError):
 
 
 class InferenceService:
-    """Лениво загружает модели и предоставляет общий метод предсказания."""
+    """Загружает модели и предоставляет общий метод предсказания."""
 
     def __init__(self, model_paths: Mapping[str, str | Path]) -> None:
+        """Инициализирует сервис предсказания с путями к моделям."""
         self._model_paths = dict(model_paths)
         self._models: dict[str, Classifier] | None = None
 
     @property
     def models(self) -> dict[str, Classifier]:
+        """Загружает и возвращает словарь доступных моделей."""
         if self._models is None:
             self._models = {}
             for name, path in self._model_paths.items():
