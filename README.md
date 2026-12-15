@@ -104,6 +104,10 @@ uv run --group training python -m training.train
 После обучения моделей выполнить:
 
 ```bash
+make bot
+```
+или
+```bash
 uv run python -m src.main
 ```
 
