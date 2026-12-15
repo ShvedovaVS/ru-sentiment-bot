@@ -1,4 +1,4 @@
-"""FastAPI: эндпоинты /health и /predict."""
+"""FastAPI: эндпоинты /ping и /predict."""
 
 import logging
 
@@ -14,10 +14,10 @@ app = FastAPI(title="Sentiment API")
 inference_service = InferenceService(settings.model_paths)
 
 
-@app.get("/health")
-def health() -> dict[str, str]:
+@app.get("/ping")
+def ping() -> dict[str, str]:
     """Проверяет доступность API."""
-    return {"status": "ok"}
+    return {"message": "pong"}
 
 
 @app.post("/predict", response_model=PredictionResponse)

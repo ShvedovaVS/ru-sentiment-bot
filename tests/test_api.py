@@ -1,49 +1,65 @@
 """Tests for src.api (FastAPI endpoints)."""
 
 from collections.abc import Generator
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+import src.api
+from src.inference import InferenceService, InvalidTextError, ModelsUnavailableError
+
 
 @pytest.fixture
 def api_app() -> FastAPI:
-    """Создает экземпляр FastAPI приложения с пустым словарем моделей."""
-    import src.api
-
-    src.api.models = {}
+    """Создает экземпляр FastAPI приложения."""
     return src.api.app
 
 
 @pytest.fixture
 def client(api_app: FastAPI) -> Generator[TestClient, None, None]:
-    """Модели загружаются lifespan (если есть файлы)."""
+    """Создает базовый тестовый клиент (для эндпоинтов без inference)."""
     with TestClient(api_app) as c:
         yield c
 
 
-@pytest.fixture
-def client_with_models(
-    api_app: FastAPI, fake_models: dict[str, MagicMock]
-) -> Generator[TestClient, None, None]:
-    """Модели подменяются после входа в TestClient."""
-    import src.api
+def make_inference_service(
+    *,
+    models: dict | None = None,
+    return_value: dict | None = None,
+    side_effect: type[Exception] | Exception | None = None,
+) -> MagicMock:
+    """Моки для InferenceService.
 
-    with TestClient(api_app) as c:
-        src.api.models = fake_models
-        yield c
+    Создаёт мок с заданным поведением.
+    Если параметры не переданы, используется успешный сценарий:
+    одна фейковая модель, предсказание с положительной тональностью.
+    """
+    service = MagicMock(spec=InferenceService)
+    service.models = models if models is not None else {"fake": MagicMock()}
+
+    if side_effect is not None:
+        service.predict_text.side_effect = side_effect
+    elif return_value is not None:
+        service.predict_text.return_value = return_value
+    else:
+        service.predict_text.return_value = {
+            "text": "Hello world",
+            "sentiment": "positive",
+            "confidence": 0.6,
+        }
+    return service
 
 
-class TestHealth:
+class TestPing:
     """Тесты эндпоинта /health."""
 
-    def test_health(self, client: TestClient) -> None:
+    def test_ping(self, client: TestClient) -> None:
         """Проверка работоспособности сервиса."""
-        resp = client.get("/health")
+        resp = client.get("/ping")
         assert resp.status_code == 200
-        assert resp.json() == {"status": "ok"}
+        assert resp.json() == {"message": "pong"}
 
 
 class TestHome:
@@ -59,59 +75,99 @@ class TestHome:
 class TestPredict:
     """Тесты эндпоинта /predict."""
 
+    def test_valid_text_200(
+        self,
+        api_app: FastAPI,
+        fake_models: dict[str, MagicMock],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Успешный анализ тональности."""
+        service = make_inference_service(models=fake_models)
+        monkeypatch.setattr(src.api, "inference_service", service)
+        with TestClient(api_app) as client:
+            resp = client.post("/predict", json={"text": "Hello world"})
+            assert resp.status_code == 200
+            data = resp.json()
+            assert data["text"] == "Hello world"
+            assert data["sentiment"] == "positive"
+            assert data["confidence"] == 0.6
+
+    def test_text_is_stripped_in_response(
+        self,
+        api_app: FastAPI,
+        fake_models: dict[str, MagicMock],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """API возвращает очищенный от пробелов текст."""
+        service = make_inference_service(models=fake_models)
+        monkeypatch.setattr(src.api, "inference_service", service)
+        with TestClient(api_app) as client:
+            resp = client.post("/predict", json={"text": "  Hello world  "})
+            assert resp.status_code == 200
+            assert resp.json()["text"] == "Hello world"
+
+    def test_response_shape(
+        self,
+        api_app: FastAPI,
+        fake_models: dict[str, MagicMock],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Ответ содержит только поля из PredictionResponse."""
+        service = make_inference_service(models=fake_models)
+        monkeypatch.setattr(src.api, "inference_service", service)
+        with TestClient(api_app) as client:
+            resp = client.post("/predict", json={"text": "Hello"})
+            assert resp.status_code == 200
+            assert set(resp.json().keys()) == {"text", "sentiment", "confidence"}
+
+    def test_no_models_503(
+        self,
+        api_app: FastAPI,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Ошибка 503 при отсутствии моделей."""
+        service = make_inference_service(
+            models={}, side_effect=ModelsUnavailableError()
+        )
+        monkeypatch.setattr(src.api, "inference_service", service)
+        with TestClient(api_app) as client:
+            resp = client.post("/predict", json={"text": "Hello world"})
+            assert resp.status_code == 503
+            assert "не загружены" in resp.json()["detail"].lower()
+
+    def test_internal_error_500(
+        self,
+        api_app: FastAPI,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Ошибка 500 при внутреннем сбое."""
+        service = make_inference_service(side_effect=RuntimeError("boom"))
+        monkeypatch.setattr(src.api, "inference_service", service)
+        with TestClient(api_app) as client:
+            resp = client.post("/predict", json={"text": "Hello world"})
+            assert resp.status_code == 500
+            assert "ошибка" in resp.json()["detail"].lower()
+
     @pytest.mark.parametrize(
-        "text, expected_in_detail",
+        "text, side_effect, expected_in_detail",
         [
-            ("", "пустым"),
-            ("   ", "пустым"),
-            ("Hi", "короткий"),
+            ("", InvalidTextError(empty=True), "пустым"),
+            ("   ", InvalidTextError(empty=True), "пустым"),
+            ("a", InvalidTextError(), "короткий"),
         ],
     )
     def test_invalid_text_400(
-        self, client_with_models: TestClient, text: str, expected_in_detail: str
+        self,
+        api_app: FastAPI,
+        text: str,
+        side_effect: Exception,
+        expected_in_detail: str,
+        monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        """Проверка ошибки 400 при невалидном тексте."""
-        resp = client_with_models.post("/predict", json={"text": text})
-        assert resp.status_code == 400
-        assert expected_in_detail in resp.json()["detail"]
-
-    def test_no_models_503(self, client: TestClient) -> None:
-        """Проверка ошибки 503 при отсутствии загруженных моделей."""
-        import src.api
-
-        src.api.models = {}  # принудительно очищаем словарь после запуска lifespan
-        resp = client.post("/predict", json={"text": "Hello world"})
-        assert resp.status_code == 503
-        assert "не загружены" in resp.json()["detail"]
-
-    def test_valid_text_200(self, client_with_models: TestClient) -> None:
-        """Проверка успешного анализа тональности валидного текста."""
-        resp = client_with_models.post("/predict", json={"text": "Hello world"})
-        assert resp.status_code == 200
-        data = resp.json()
-        assert data["text"] == "Hello world"
-        assert data["sentiment"] == "positive"
-        assert data["confidence"] == 0.6
-
-    def test_internal_error_500(self, client_with_models: TestClient) -> None:
-        """Проверка ошибки 500 при внутреннем сбое модели."""
-        import src.api
-
-        with patch.object(
-            src.api, "ensemble_predict", side_effect=RuntimeError("boom")
-        ):
-            resp = client_with_models.post("/predict", json={"text": "Hello world"})
-        assert resp.status_code == 500
-        assert "ошибка" in resp.json()["detail"].lower()
-
-    def test_single_model_uses_predict(
-        self, client: TestClient, fake_model: MagicMock
-    ) -> None:
-        """Проверка работы с одной моделью (вызов predict вместо ensemble_predict)."""
-        import src.api
-
-        src.api.models = {"LogisticRegression": fake_model}
-        resp = client.post("/predict", json={"text": "Hello world"})
-        assert resp.status_code == 200
-        assert resp.json()["sentiment"] == "positive"
-        assert resp.json()["confidence"] == 0.7
+        """Ошибка 400 при невалидном тексте."""
+        service = make_inference_service(side_effect=side_effect)
+        monkeypatch.setattr(src.api, "inference_service", service)
+        with TestClient(api_app) as client:
+            resp = client.post("/predict", json={"text": text})
+            assert resp.status_code == 400
+            assert expected_in_detail in resp.json()["detail"]
