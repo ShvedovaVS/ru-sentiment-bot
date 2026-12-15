@@ -78,8 +78,8 @@ uv run --group training python -m training.train
 1. Клонировать репозиторий:
 
    ```bash
-   git clone https://github.com/ShvedovaVS/Project4.git
-   cd Project4
+   git clone https://github.com/ShvedovaVS/ru-sentiment-bot.git
+   cd ru-sentiment-bot
    ```
 
 2. Установить зависимости:
