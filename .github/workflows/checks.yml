@@ -35,7 +35,7 @@ jobs:
             echo 'TEST_RUNNER=poetry run python' >> "$GITHUB_ENV"
           elif [ -f uv.lock ]; then
             python -m pip install uv
-            uv sync --locked
+            uv sync --locked --group test
             echo 'TEST_RUNNER=uv run --no-sync python' >> "$GITHUB_ENV"
           else
             python -m pip install 'pytest>=8,<10'
