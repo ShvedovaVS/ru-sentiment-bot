@@ -155,11 +155,19 @@ uv run --group training python -m training.train
 2. Из корневой директории проекта соберите Docker-образ:
 
    ```bash
+   make image
+   ```
+   или
+   ```bash
    docker build -t sentiment-bot .
    ```
 
 3. Запустите контейнер, передав ему файл `.env`:
 
+   ```bash
+   make up
+   ```
+   или
    ```bash
    docker run --rm --env-file .env sentiment-bot
    ```
@@ -180,6 +188,10 @@ uv run python -m src.main
 
 Запустите API из корневой директории проекта:
 
+```bash
+make api
+```
+или
 ```bash
 uv run --with uvicorn uvicorn src.api:app --reload
 ```

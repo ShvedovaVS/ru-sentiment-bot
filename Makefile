@@ -22,3 +22,12 @@ test:
 
 bot:
 	uv run python -m src.main
+
+image:
+   docker build -t sentiment-bot .
+
+up:
+   docker run --rm --env-file .env sentiment-bot
+
+api:
+    uv run --with uvicorn uvicorn src.api:app --reload
