@@ -39,6 +39,10 @@ uv sync --group training
 Запуск обучения из корневой директории проекта:
 
 ```bash
+make train
+```
+или
+```bash
 uv run --group training python -m training.train
 ```
 
@@ -85,7 +89,11 @@ uv run --group training python -m training.train
 2. Установить зависимости:
 
    ```bash
-   uv sync
+   make sync
+   ```
+   или
+   ```bash
+   uv sync --all-groups
    ```
 
 3. Создать файл `.env` на основе `.env.example`:
@@ -114,13 +122,21 @@ uv run python -m src.main
 ## Тестирование
 
 ```bash
-uv run --group test pytest tests
+make test
+```
+или
+```bash
+uv run --group test -m pytest
 ```
 
 ## Проверка качества кода
 
 ```bash
 make lint
+```
+или
+```bash
+uv run ruff check --fix .
 ```
 
 ## Реализовано
