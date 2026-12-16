@@ -15,7 +15,7 @@ typecheck:
 	uv run mypy src/
 
 train:
-    uv run --group training python -m training.train
+	uv run --group training python -m training.train
 
 test:
 	uv run --group test -m pytest
