@@ -10,6 +10,46 @@ Telegram-бот и REST API для анализа тональности рус�
 
 Система использует модели машинного обучения с ансамблевым предсказанием для повышения точности.
 
+## Структура проекта
+
+```text
+.
+├── .dockerignore
+├── .env.example
+├── .gitignore
+├── .pre-commit-config.yaml
+├── models/
+│   ├── baseline_metrics.json
+│   ├── final_metrics.json
+│   ├── logreg.pkl              # создаётся после обучения
+│   └── naivebayes.pkl          # создаётся после обучения
+├── src/
+│   ├── api.py                  # REST API
+│   ├── bot.py                  # Telegram-бот
+│   ├── config.py               # настройки приложения
+│   ├── inference.py            # загрузка моделей и предсказания
+│   ├── labels.py               # метки тональностей
+│   ├── main.py                 # запуск Telegram-бота
+│   ├── model.py                # загрузка и применение моделей
+│   ├── preprocessing.py        # предобработка текста
+│   └── schemas.py              # схемы API
+├── tests/
+│   ├── conftest.py             # общие фикстуры pytest
+│   ├── test_api.py
+│   ├── test_bot.py
+│   ├── test_preprocessing.py
+│   └── test_schemas.py
+├── training/
+│   ├── data.py                 # подготовка датасета
+│   ├── reports.py              # отчёты с метриками
+│   └── train.py                # обучение моделей
+├── Dockerfile                 # сборка Docker-образа
+├── Makefile                   # команды проекта
+├── pyproject.toml             # конфигурация проекта и зависимости
+├── README.md                  # документация проекта
+└── uv.lock                    # зафиксированные версии зависимостей
+```
+
 ## Возможности
 
 ### Telegram-бот
