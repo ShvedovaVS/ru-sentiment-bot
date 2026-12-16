@@ -107,6 +107,23 @@ uv run --group training python -m training.train
    ```env
    BOT_TOKEN=your_bot_token
    ```
+
+## Запуск в Docker
+
+1. Обучите модели по инструкции из раздела "Обучение моделей".
+
+2. Из корневой директории проекта соберите Docker-образ:
+
+   ```bash
+   docker build -t sentiment-bot .
+   ```
+
+3. Запустите контейнер, передав ему файл `.env`:
+
+   ```bash
+   docker run --rm --env-file .env sentiment-bot
+   ```
+
 ## Запуск Telegram-бота
 
 После обучения моделей выполнить:
