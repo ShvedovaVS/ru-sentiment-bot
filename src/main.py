@@ -1,11 +1,14 @@
+"""Точка входа в приложение. Запускает Telegram-бота."""
+
 import asyncio
 
-from src.bot import bot, dp
+from src.bot import run_bot
 
 
-async def main():
-    await bot.delete_webhook(drop_pending_updates=True)
-    await dp.start_polling(bot)
+def main() -> None:
+    """Инициализирует и запускает асинхронный цикл событий бота."""
+    asyncio.run(run_bot())
+
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()

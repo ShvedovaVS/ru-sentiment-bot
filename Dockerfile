@@ -12,9 +12,16 @@ ENV UV_CACHE_DIR=/root/.cache/uv \
 # Copy dependency files first for better caching
 COPY pyproject.toml uv.lock ./
 
+# Neural inference dependencies are optional because they make the image large.
+ARG INSTALL_NEURAL_MODELS=false
+
 # Install dependencies with caching
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev
+    if [ "$INSTALL_NEURAL_MODELS" = "true" ]; then \
+        uv sync --frozen --no-dev --group neural; \
+    else \
+        uv sync --frozen --no-dev; \
+    fi
 
 # Copy the rest of the application
 COPY src ./src
@@ -22,4 +29,4 @@ COPY models ./models
 # .env is not copied for security. Pass BOT_TOKEN via -e when running:
 # docker run -e BOT_TOKEN="your_token_here" sentiment-bot
 
-CMD ["uv", "run", "python", "-m", "src.bot"]
+CMD ["uv", "run", "python", "-m", "src.main"]

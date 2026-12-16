@@ -6,20 +6,19 @@ sync:
 	uv sync --all-groups
 
 lint:
-	uv run ruff check src tests
+	uv run ruff check --fix .
 
 format:
-	uv run ruff check --select I --fix .
 	uv run ruff format .
 
 typecheck:
 	uv run mypy src/
 
+train:
+	uv run --group training python -m training.train
+
 test:
 	uv run --group test -m pytest
 
 bot:
-	uv run python -m src.bot
-
-train:
-	uv run python -m src.train
+	uv run python -m src.main
