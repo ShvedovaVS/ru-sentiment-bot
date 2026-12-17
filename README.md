@@ -10,6 +10,46 @@ Telegram-бот и REST API для анализа тональности рус�
 
 Система использует модели машинного обучения с ансамблевым предсказанием для повышения точности.
 
+## Структура проекта
+
+```text
+.
+├── .dockerignore
+├── .env.example
+├── .gitignore
+├── .pre-commit-config.yaml
+├── models/
+│   ├── baseline_metrics.json
+│   ├── final_metrics.json
+│   ├── logreg.pkl              # создаётся после обучения
+│   └── naivebayes.pkl          # создаётся после обучения
+├── src/
+│   ├── api.py                  # REST API
+│   ├── bot.py                  # Telegram-бот
+│   ├── config.py               # настройки приложения
+│   ├── inference.py            # загрузка моделей и предсказания
+│   ├── labels.py               # метки тональностей
+│   ├── main.py                 # запуск Telegram-бота
+│   ├── model.py                # загрузка и применение моделей
+│   ├── preprocessing.py        # предобработка текста
+│   └── schemas.py              # схемы API
+├── tests/
+│   ├── conftest.py             # общие фикстуры pytest
+│   ├── test_api.py
+│   ├── test_bot.py
+│   ├── test_preprocessing.py
+│   └── test_schemas.py
+├── training/
+│   ├── data.py                 # подготовка датасета
+│   ├── reports.py              # отчёты с метриками
+│   └── train.py                # обучение моделей
+├── Dockerfile                 # сборка Docker-образа
+├── Makefile                   # команды проекта
+├── pyproject.toml             # конфигурация проекта и зависимости
+├── README.md                  # документация проекта
+└── uv.lock                    # зафиксированные версии зависимостей
+```
+
 ## Возможности
 
 ### Telegram-бот
@@ -20,7 +60,7 @@ Telegram-бот и REST API для анализа тональности рус�
 - Обработка команд (`/start`)
 
 ### REST API
-- Эндпоинт `/health` для проверки статуса сервиса
+- Эндпоинт `/ping` для проверки доступности сервиса
 - Эндпоинт `/predict` для анализа текста
 - Валидация входных данных
 - Автоматическое использование ансамбля при наличии нескольких моделей
@@ -107,6 +147,31 @@ uv run --group training python -m training.train
    ```env
    BOT_TOKEN=your_bot_token
    ```
+
+## Запуск в Docker
+
+1. Обучите модели по инструкции из раздела "Обучение моделей".
+
+2. Из корневой директории проекта соберите Docker-образ:
+
+   ```bash
+   make image
+   ```
+   или
+   ```bash
+   docker build -t sentiment-bot .
+   ```
+
+3. Запустите контейнер, передав ему файл `.env`:
+
+   ```bash
+   make up
+   ```
+   или
+   ```bash
+   docker run --rm --env-file .env sentiment-bot
+   ```
+
 ## Запуск Telegram-бота
 
 После обучения моделей выполнить:
@@ -117,6 +182,42 @@ make bot
 или
 ```bash
 uv run python -m src.main
+```
+
+## Запуск REST API
+
+Запустите API из корневой директории проекта:
+
+```bash
+make api
+```
+или
+```bash
+uv run --with uvicorn uvicorn src.api:app --reload
+```
+
+Проверить доступность API можно по адресу `http://127.0.0.1:8000/ping` — ответ будет `{"message":"pong"}`. Документация API доступна по адресу `http://127.0.0.1:8000/docs`.
+
+Для анализа отправьте POST-запрос на `/predict`, передав текст в поле `text`. Например, отправьте на анализ отзыв "Фильм отличный, мне очень понравился!":
+
+```bash
+curl -X 'POST' \
+  'http://127.0.0.1:8000/predict' \
+  -H 'accept: */*' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "text": "Фильм отличный, мне очень понравился!"
+}'
+```
+
+Пример ответа (тональность и уверенность зависят от обученных моделей):
+
+```json
+{
+  "text": "Фильм отличный, мне очень понравился!",
+  "sentiment": "positive",
+  "confidence": 0.9765443216033121
+}
 ```
 
 ## Тестирование
