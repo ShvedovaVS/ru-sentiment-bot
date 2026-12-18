@@ -20,6 +20,12 @@ train:
 test:
 	uv run --group test -m pytest
 
+api:
+	uv run uvicorn src.api:app
+
+api-dev:
+	uv run uvicorn src.api:app --reload
+
 bot:
 	uv run python -m src.main
 
@@ -28,6 +34,3 @@ image:
 
 up:
    docker run --rm --env-file .env sentiment-bot
-
-api:
-    uv run --with uvicorn uvicorn src.api:app --reload
