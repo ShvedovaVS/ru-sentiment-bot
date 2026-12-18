@@ -9,6 +9,6 @@ repos:
     hooks:
       - id: pytest
         name: Run tests
-        entry: uv run pytest tests/ --ignore=tests/test_smoke.py -v
+        entry: uv run --group test pytest tests --ignore=tests/test_smoke.py -v
         language: system
         pass_filenames: false
