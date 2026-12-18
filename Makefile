@@ -30,7 +30,22 @@ bot:
 	uv run python -m src.main
 
 image:
-   docker build -t sentiment-bot .
+	docker build -t sentiment-bot .
 
 up:
-   docker run --rm --env-file .env sentiment-bot
+	docker run -d --name sentiment-bot --env-file .env sentiment-bot
+
+ps:
+	docker ps
+
+log:
+	docker logs -f sentiment-bot
+
+stop:
+	docker stop sentiment-bot
+
+rm:
+	docker rm sentiment-bot
+
+images:
+	docker image ls
