@@ -1,5 +1,4 @@
-init:
-	uv sync
+pre-commit:
 	uv run pre-commit install
 
 sync:
