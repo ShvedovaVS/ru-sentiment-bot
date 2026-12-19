@@ -14,15 +14,14 @@ Telegram-бот и REST API для анализа тональности рус�
 
 ```text
 .
-├── .dockerignore
-├── .env.example
-├── .gitignore
-├── .pre-commit-config.yaml
+├── .github/
+│   └── workflows
+│       └── checks.yaml         # файл для запуска автоматических проверок на GitHub
 ├── models/
-│   ├── baseline_metrics.json
-│   ├── final_metrics.json
-│   ├── logreg.pkl              # создаётся после обучения
-│   └── naivebayes.pkl          # создаётся после обучения
+│   ├── baseline_metrics.json   # базовые метрики для моделей
+│   ├── final_metrics.json      # итоговые метрики для моделей
+│   ├── logreg.pkl              # модель Logistic Regression
+│   └── naivebayes.pkl          # модель Naive Bayes
 ├── src/
 │   ├── api.py                  # REST API
 │   ├── bot.py                  # Telegram-бот
@@ -35,19 +34,25 @@ Telegram-бот и REST API для анализа тональности рус�
 │   └── schemas.py              # схемы API
 ├── tests/
 │   ├── conftest.py             # общие фикстуры pytest
-│   ├── test_api.py
-│   ├── test_bot.py
-│   ├── test_preprocessing.py
-│   └── test_schemas.py
+│   ├── test_api.py             # проверка работы API
+│   ├── test_bot.py             # проверка работы Telegram-бота
+│   ├── test_inference.py       # проверка работы Inference-сервиса
+│   ├── test_preprocessing.py   # проверка модуля предобработки текста
+│   ├── test_schemas.py         # проверка схем API
+│   └── test_smoke.py           # проверка запуска и работоспособности API
 ├── training/
 │   ├── data.py                 # подготовка датасета
 │   ├── reports.py              # отчёты с метриками
 │   └── train.py                # обучение моделей
-├── Dockerfile                 # сборка Docker-образа
-├── Makefile                   # команды проекта
-├── pyproject.toml             # конфигурация проекта и зависимости
-├── README.md                  # документация проекта
-└── uv.lock                    # зафиксированные версии зависимостей
+├── .dockerignore               # исключения для Docker
+├── .env.example                # шаблон для .env с необходимыми переменными
+├── .gitignore                  # исключения для Git
+├── .pre-commit-config.yaml     # список автоматических проверок, запускаемых перед каждым коммитом
+├── Dockerfile                  # сборка Docker-образа
+├── Makefile                    # команды проекта
+├── pyproject.toml              # конфигурация проекта и зависимости
+├── README.md                   # документация проекта
+└── uv.lock                     # зафиксированные версии зависимостей
 ```
 
 ## Возможности
