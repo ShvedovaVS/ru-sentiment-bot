@@ -144,24 +144,38 @@ uv run --group training python -m training.train
    ```bash
    uv sync --all-groups
    ```
+   
+3. Установить pre-commit для автоматических проверок:
 
-3. Создать файл `.env` на основе `.env.example`:
+   ```bash
+   make pre-commit
+   ```
+   или
+   ```bash
+   uv run pre-commit install
+   ```
+   
+4. Создать файл `.env` на основе `.env.example`:
 
    ```bash
    cp .env.example .env
    ```
 
-4. Указать токен Telegram-бота в файле `.env`:
+5. Указать токен Telegram-бота в файле `.env`:
 
    ```env
    BOT_TOKEN=your_bot_token
    ```
+   
+6. Обучить модели по инструкции из раздела "Обучение моделей" или использовать уже обученные.
 
-## Запуск в Docker
 
-1. Обучите модели по инструкции из раздела "Обучение моделей".
+## Docker
+### Запуск в Docker
 
-2. Из корневой директории проекта соберите Docker-образ:
+Перед тем, как приступать к сборке и запуску, убедитесь, что у вас установлен Docker.
+
+1. Из корневой директории проекта соберите Docker-образ:
 
    ```bash
    make image
@@ -171,19 +185,72 @@ uv run --group training python -m training.train
    docker build -t sentiment-bot .
    ```
 
-3. Запустите контейнер, передав ему файл `.env`:
+2. Запустите контейнер, передав ему файл `.env`:
 
    ```bash
    make up
    ```
    или
    ```bash
-   docker run --rm --env-file .env sentiment-bot
+   docker run -d --name sentiment-bot --env-file .env sentiment-bot
    ```
+
+### Работа с Docker
+
+Список запущенных контейнеров:
+
+   ```bash
+   make ps
+   ```
+   или
+   ```bash
+   docker ps
+   ```
+
+Логи контейнера:
+
+   ```bash
+   make log
+   ```
+   или
+   ```bash
+   docker logs -f sentiment-bot
+   ```
+
+Список локально сохранённых образов с основной информацией о них:
+
+   ```bash
+   make images
+   ```
+   или
+   ```bash
+   docker image ls
+   ```
+
+### Завершение работы с Docker
+
+1. Остановите контейнер:
+   ```bash
+   make stop
+   ```
+   или
+   ```bash
+   docker stop sentiment-bot
+   ```
+
+2. Удалите контейнер:
+   ```bash
+   make rm
+   ```
+   или
+   ```bash
+   docker rm sentiment-bot
+   ```
+
 
 ## Запуск Telegram-бота
 
-После обучения моделей выполнить:
+1. Выполните команду:
 
 ```bash
 make bot
@@ -192,6 +259,11 @@ make bot
 ```bash
 uv run python -m src.main
 ```
+
+2. Перейдите в Telegram* и отправьте команду `/start` для начала общения с ботом.
+
+3. Отправьте боту текст на анализ.
+
 
 ## Запуск REST API
 
@@ -202,10 +274,25 @@ make api
 ```
 или
 ```bash
-uv run --with uvicorn uvicorn src.api:app --reload
+uv run uvicorn src.api:app
 ```
 
-Проверить доступность API можно по адресу `http://127.0.0.1:8000/ping` — ответ будет `{"message":"pong"}`. Документация API доступна по адресу `http://127.0.0.1:8000/docs`.
+Чтобы сервер автоматически перезагружался при изменении файлов кода, запустите API в режиме разработчика:
+
+```bash
+make api-dev
+```
+или
+```bash
+uv run uvicorn src.api:app --reload
+```
+
+API: `http://127.0.0.1:8000`. Должно выводиться сообщение `{"message":"Sentiment API"}`.
+
+Swagger UI: `http://127.0.0.1:8000/docs`.
+
+Проверить доступность можно по адресу `http://127.0.0.1:8000/ping` — ответ должен быть `{"message":"pong"}`. 
+
 
 Для анализа отправьте POST-запрос на `/predict`, передав текст в поле `text`. Например, отправьте на анализ отзыв "Фильм отличный, мне очень понравился!":
 
@@ -239,14 +326,22 @@ make test
 uv run --group test -m pytest
 ```
 
+Smoke-тесты (`tests/test_smoke.py`) обращаются к реальному запущенному сервису на http://localhost:8000. 
+Перед их запуском поднимите сервис (команда `make api` или `uv run uvicorn src.api:app`).
+Если сервис недоступен, smoke-тесты автоматически пропускаются.
+
 ## Проверка качества кода
 
 ```bash
 make lint
+make format
+make typecheck
 ```
 или
 ```bash
 uv run ruff check --fix .
+uv run ruff format .
+uv run mypy src/
 ```
 
 ## Реализовано
