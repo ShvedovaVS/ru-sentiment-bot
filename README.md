@@ -58,7 +58,7 @@ Telegram-бот и REST API для анализа тональности рус�
 ## Возможности
 
 ### Telegram-бот
-- Обработка команд (`/start`)
+- Обработка команды `/start`
 - Обработка текста:
   - Анализ тональности текста (positive/neutral/negative)
   - Показ уверенности модели в процентах
@@ -119,12 +119,13 @@ uv run --group training python -m training.train
 - pydantic-settings — управление конфигурацией приложения
 - pytest — тестирование
 - Ruff — проверка и форматирование кода
+- requests — отправка запросов веб-сервису
 
 ## Установка
 
 ### Требования
 - Python 3.11 или выше
-- [uv](https://docs.astral.sh/uv/) (рекомендуется)
+- [uv](https://docs.astral.sh/uv/) 
 
 ### Шаги установки
 
