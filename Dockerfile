@@ -7,12 +7,14 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 # Set environment variables for uv
 ENV UV_CACHE_DIR=/root/.cache/uv \
     UV_COMPILE_BYTECODE=1 \
-    UV_LINK_MODE=copy
+    UV_LINK_MODE=copy \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
 
 # Copy dependency files first for better caching
 COPY pyproject.toml uv.lock ./
 
-# Neural inference dependencies are optional because they make the image large.
+# Neural inference dependencies are optional (they make the image bigger)
 ARG INSTALL_NEURAL_MODELS=false
 
 # Install dependencies with caching
@@ -26,7 +28,5 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # Copy the rest of the application
 COPY src ./src
 COPY models ./models
-# .env is not copied for security. Pass BOT_TOKEN via -e when running:
-# docker run -e BOT_TOKEN="your_token_here" sentiment-bot
 
 CMD ["uv", "run", "python", "-m", "src.main"]

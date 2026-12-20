@@ -1,5 +1,4 @@
-init:
-	uv sync
+pre-commit:
 	uv run pre-commit install
 
 sync:
@@ -20,14 +19,32 @@ train:
 test:
 	uv run --group test -m pytest
 
+api:
+	uv run uvicorn src.api:app
+
+api-dev:
+	uv run uvicorn src.api:app --reload
+
 bot:
 	uv run python -m src.main
 
 image:
-   docker build -t sentiment-bot .
+	docker build -t sentiment-bot .
 
 up:
-   docker run --rm --env-file .env sentiment-bot
+	docker run -d --name sentiment-bot --env-file .env sentiment-bot
 
-api:
-    uv run --with uvicorn uvicorn src.api:app --reload
+ps:
+	docker ps
+
+log:
+	docker logs -f sentiment-bot
+
+stop:
+	docker stop sentiment-bot
+
+rm:
+	docker rm sentiment-bot
+
+images:
+	docker image ls

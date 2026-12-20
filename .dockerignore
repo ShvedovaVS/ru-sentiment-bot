@@ -29,7 +29,6 @@ Dockerfile
 
 # Documentation
 *.md
-docs/
 
 # Tests
 tests/
@@ -42,5 +41,3 @@ tests/
 .env
 .env.*
 !.env.example
-
-
