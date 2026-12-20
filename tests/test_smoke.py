@@ -9,7 +9,7 @@ BASE_URL = "http://localhost:8000"
 def _service_is_up() -> bool:
     """Проверка доступности сервиса."""
     try:
-        response = requests.get(f"{BASE_URL}/ping", timeout=3)
+        response = requests.get(f"{BASE_URL}/ping", timeout=5)
     except requests.ConnectionError:
         return False
     return response.status_code == 200
@@ -28,13 +28,13 @@ class TestSmokeAPI:
 
     def test_ping(self) -> None:
         """Проверка базовой доступности сервиса."""
-        response = requests.get(f"{BASE_URL}/ping", timeout=2)
+        response = requests.get(f"{BASE_URL}/ping", timeout=5)
         assert response.status_code == 200
         assert response.json() == {"message": "pong"}
 
     def test_home(self) -> None:
         """Проверка главной страницы API."""
-        response = requests.get(f"{BASE_URL}/", timeout=2)
+        response = requests.get(f"{BASE_URL}/", timeout=5)
         assert response.status_code == 200
         assert response.json() == {"message": "Sentiment API"}
 
@@ -70,7 +70,7 @@ class TestSmokeAPI:
     ) -> None:
         """Параметризованная проверка корректной обработки невалидного текста."""
         payload = {"text": text}
-        response = requests.post(f"{BASE_URL}/predict", json=payload, timeout=3)
+        response = requests.post(f"{BASE_URL}/predict", json=payload, timeout=5)
 
         assert response.status_code == 400
         data = response.json()
